@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <defs>
+    <linearGradient id="gold" x1="12" y1="4" x2="138" y2="156" gradientUnits="userSpaceOnUse"><stop stop-color="#B89646"/><stop offset=".35" stop-color="#E8D8A8"/><stop offset=".65" stop-color="#B89646"/><stop offset="1" stop-color="#D4AF37"/></linearGradient>
+    <g id="petal"><path d="M80 77 68 56 68 44 73 44 73 34 80 22 87 34 87 44 92 44 92 56Z"/><path d="M80 67V37m-5 13 5 5 5-5m-5-28V12m-3 3 3-5 3 5"/></g>
+  </defs>
+  <g stroke="url(#gold)" stroke-width="1.2">
+    <path opacity=".5" d="m80 5 22 22h31v31l22 22-22 22v31h-31l-22 22-22-22H27v-31L5 80l22-22V27h31Z"/>
+    <path opacity=".4" d="m80 14 19 19h28v28l19 19-19 19v28H99l-19 19-19-19H33V99L14 80l19-19V33h28Z"/>
+    <use href="#petal"/><use href="#petal" transform="rotate(45 80 80)"/><use href="#petal" transform="rotate(90 80 80)"/><use href="#petal" transform="rotate(135 80 80)"/><use href="#petal" transform="rotate(180 80 80)"/><use href="#petal" transform="rotate(225 80 80)"/><use href="#petal" transform="rotate(270 80 80)"/><use href="#petal" transform="rotate(315 80 80)"/>
+    <path fill="#11100D" d="m80 63 5 12 12 5-12 5-5 12-5-12-12-5 12-5Z"/>
+    <path fill="#D4AF37" d="m80 75 5 5-5 5-5-5Z"/>
+  </g>
+</svg>

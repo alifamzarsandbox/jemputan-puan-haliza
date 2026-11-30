@@ -121,9 +121,9 @@
   });
 
   /* ------------------------------------------------------------------------
-     3. LIVE COUNTDOWN TO 4 DISEMBER 2026 (MYT UTC+8)
+     3. LIVE COUNTDOWN TO 4 DISEMBER 2026, 2.30 PETANG (MYT UTC+8)
      ------------------------------------------------------------------------ */
-  const eventTarget = new Date("2026-12-04T08:00:00+08:00").getTime();
+  const eventTarget = new Date("2026-12-04T14:30:00+08:00").getTime();
   const cdDays = document.getElementById("cdDays");
   const cdHours = document.getElementById("cdHours");
   const cdMins = document.getElementById("cdMins");
@@ -150,14 +150,14 @@
     const ics = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Warisan Emas//Majlis Persaraan Puan Haliza//MS",
+      "PRODID:-//Srikandi Sejati//Majlis Persaraan Puan Haliza//MS",
       "BEGIN:VEVENT",
-      "UID:warisan-emas-haliza-2026@sksubangjaya",
-      "DTSTART;VALUE=DATE:20261204",
-      "DTEND;VALUE=DATE:20261205",
-      "SUMMARY:Majlis Sanjungan Budi, Lambaian Kasih — Persaraan Puan Haliza Binti Kamaruzaman",
+      "UID:srikandi-sejati-haliza-2026@sksubangjaya",
+      "DTSTART:20261204T063000Z",
+      "DTEND:20261204T093000Z",
+      "SUMMARY:Selaut Kasih Selangit Kenangan — Persaraan Puan Haliza Binti Kamaruzaman",
       "LOCATION:SK Subang Jaya",
-      "DESCRIPTION:Meraikan 30 Tahun Jasa & Bakti (1996-2026) Puan Haliza Binti Kamaruzaman, Guru SK Subang Jaya. Tema Pakaian: Melayu Klasik.",
+      "DESCRIPTION:Srikandi Sejati — Meraikan 37 Tahun Jasa & Bakti (1989-2026) Puan Haliza Binti Kamaruzaman, Pendidik Sejati. Masa: 2.30 Petang. Tema Pakaian: Melayu Klasik.",
       "END:VEVENT",
       "END:VCALENDAR",
     ].join("\r\n");

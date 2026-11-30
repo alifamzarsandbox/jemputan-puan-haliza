@@ -15,7 +15,7 @@
   --alabaster: #f0ebe1;
   --muted-ivory: #cdc4b4;
   --font-display: 'Cinzel', 'Centaur', Georgia, serif;
-  --font-serif: 'Cormorant Garamond', Garamond, Georgia, serif;
+  --font-serif: 'Cormorant Infant', Georgia, serif;
   --font-script: 'Great Vibes', 'Lucida Calligraphy', cursive;
 }
 
@@ -34,6 +34,8 @@ html {
   background-color: var(--bg-obsidian);
   color: var(--alabaster);
   font-family: var(--font-serif);
+  font-variant-numeric: lining-nums;
+  font-feature-settings: "lnum" 1;
   -webkit-font-smoothing: antialiased;
 }
 

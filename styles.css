@@ -904,8 +904,16 @@ body.locked {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
   font-size: 0.78rem;
   color: rgba(205, 196, 180, 0.56);
+}
+
+.wish-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .wish-wa-link {
@@ -917,6 +925,40 @@ body.locked {
 .wish-wa-link:hover {
   text-decoration: underline;
   color: var(--gold-bright);
+}
+
+.wish-del-btn {
+  background: transparent;
+  border: none;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.76rem;
+  letter-spacing: 0.03em;
+  color: rgba(214, 152, 134, 0.76);
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+.wish-del-btn:hover {
+  color: #f4a48a;
+  background: rgba(244, 164, 138, 0.1);
+}
+.wish-del-btn.confirming {
+  color: #090704;
+  background: #e4947a;
+  font-weight: 600;
+}
+
+.wishes-empty {
+  border: 1px dashed rgba(207, 168, 87, 0.28);
+  border-radius: 12px;
+  background: rgba(11, 9, 7, 0.55);
+  padding: 22px 18px;
+  text-align: center;
+  font-style: italic;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: rgba(220, 206, 180, 0.72);
 }
 
 /* ==========================================================================

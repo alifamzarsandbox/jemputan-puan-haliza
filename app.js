@@ -177,30 +177,10 @@
   /* ------------------------------------------------------------------------
      5. BERI UCAPAN KEPADA PUAN HALIZA (GUESTBOOK WITH LOCALSTORAGE)
      ------------------------------------------------------------------------ */
-  const STORAGE_KEY = "warisan_emas_ucapan_puan_haliza_v1";
-  const DEFAULT_WISHES = [
-    {
-      id: "seed-1",
-      name: "Warga Pendidik SK Subang Jaya",
-      role: "Rakan Sejawat",
-      message: "Selamat bersara buat Puan Haliza. Tiga dekad khidmat bakti dan kelembutan budi pekerti Puan akan sentiasa menjadi teladan buat kami semua.",
-      time: "Ingatan Khas",
-    },
-    {
-      id: "seed-2",
-      name: "Alumni & Bekas Murid",
-      role: "Bekas Murid",
-      message: "Terima kasih atas segala ilmu, kesabaran dan kasih sayang sepanjang mendidik kami. Semoga Puan Haliza dikurniakan kesihatan yang berpanjangan dan kebahagiaan di fasa baharu.",
-      time: "Ingatan Khas",
-    },
-    {
-      id: "seed-3",
-      name: "PIBG SK Subang Jaya",
-      role: "Ibu Bapa",
-      message: "Jutaan terima kasih atas dedikasi Puan Haliza dalam membentuk generasi berilmu dan berakhlak mulia. Selamat menikmati alam persaraan bersama keluarga tercinta.",
-      time: "Ingatan Khas",
-    },
-  ];
+  const STORAGE_KEY = "warisan_emas_ucapan_puan_haliza_v2";
+  // Kosongkan senarai awal — anda boleh tambah ucapan rasmi di sini pada bila-bila masa:
+  // Contoh: { id: "rasmi-1", name: "Nama", role: "Rakan Sejawat", message: "Ucapan...", time: "Ingatan Khas" }
+  const DEFAULT_WISHES = [];
 
   const wishForm = document.getElementById("wishForm");
   const senderNameInput = document.getElementById("senderName");
@@ -227,7 +207,7 @@
   function loadWishes() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (Array.isArray(saved) && saved.length > 0) return saved;
+      if (Array.isArray(saved)) return saved;
     } catch (_) {}
     return DEFAULT_WISHES.slice();
   }
@@ -236,6 +216,13 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
     } catch (_) {}
+  }
+
+  function deleteWishById(id) {
+    const updated = loadWishes().filter((item) => item.id !== id);
+    saveWishes(updated);
+    renderWishes();
+    showToast("Ucapan telah dipadam.");
   }
 
   function formatNowMs() {
@@ -256,6 +243,14 @@
     const wishes = loadWishes();
     wishCountBadge.textContent = `${wishes.length} Ucapan`;
     wishesListEl.innerHTML = "";
+
+    if (wishes.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "wishes-empty";
+      empty.textContent = "Belum ada ucapan lagi. Jadilah yang pertama menitipkan ucapan buat Puan Haliza.";
+      wishesListEl.appendChild(empty);
+      return;
+    }
 
     wishes.forEach((w) => {
       const card = document.createElement("article");
@@ -286,7 +281,10 @@
       tm.textContent = w.time;
       meta.appendChild(tm);
 
-      if (!String(w.id).startsWith("seed-")) {
+      if (!String(w.id).startsWith("rasmi-")) {
+        const actions = document.createElement("div");
+        actions.className = "wish-actions";
+
         const wa = document.createElement("a");
         wa.className = "wish-wa-link";
         const shareTxt = encodeURIComponent(
@@ -296,7 +294,29 @@
         wa.target = "_blank";
         wa.rel = "noopener noreferrer";
         wa.textContent = "Kongsi WhatsApp ↗";
-        meta.appendChild(wa);
+        actions.appendChild(wa);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "wish-del-btn";
+        delBtn.textContent = "Padam";
+        let confirmTimer = null;
+        delBtn.addEventListener("click", () => {
+          if (delBtn.classList.contains("confirming")) {
+            clearTimeout(confirmTimer);
+            deleteWishById(w.id);
+          } else {
+            delBtn.classList.add("confirming");
+            delBtn.textContent = "Sahkan?";
+            confirmTimer = setTimeout(() => {
+              delBtn.classList.remove("confirming");
+              delBtn.textContent = "Padam";
+            }, 4000);
+          }
+        });
+        actions.appendChild(delBtn);
+
+        meta.appendChild(actions);
       }
 
       card.appendChild(head);

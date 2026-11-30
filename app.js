@@ -155,7 +155,7 @@
       "UID:srikandi-sejati-haliza-2026@sksubangjaya",
       "DTSTART:20261204T063000Z",
       "DTEND:20261204T093000Z",
-      "SUMMARY:Selaut Kasih Selangit Kenangan — Persaraan Puan Haliza Binti Kamaruzaman",
+      "SUMMARY:Majlis Selaut Kasih Selangit Kenangan — Persaraan Puan Haliza Binti Kamaruzaman",
       "LOCATION:SK Subang Jaya",
       "DESCRIPTION:Srikandi Sejati — Meraikan 37 Tahun Jasa & Bakti (1989-2026) Puan Haliza Binti Kamaruzaman, Pendidik Sejati. Masa: 2.30 Petang. Tema Pakaian: Melayu Klasik.",
       "END:VEVENT",

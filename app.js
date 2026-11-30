@@ -175,11 +175,11 @@
   });
 
   /* ------------------------------------------------------------------------
-     5. BERI UCAPAN KEPADA PUAN HALIZA (GUESTBOOK WITH LOCALSTORAGE)
+     5. BERI UCAPAN KEPADA PUAN HALIZA (GOOGLE SHEETS API + FALLBACK LOCAL)
      ------------------------------------------------------------------------ */
+  const API_URL = ((window.SRIKANDI_CONFIG && window.SRIKANDI_CONFIG.WISHES_API_URL) || "").trim();
   const STORAGE_KEY = "warisan_emas_ucapan_puan_haliza_v2";
-  // Kosongkan senarai awal — anda boleh tambah ucapan rasmi di sini pada bila-bila masa:
-  // Contoh: { id: "rasmi-1", name: "Nama", role: "Rakan Sejawat", message: "Ucapan...", time: "Ingatan Khas" }
+  const STORAGE_TOKENS_KEY = "srikandi_sejati_wish_tokens_v1";
   const DEFAULT_WISHES = [];
 
   const wishForm = document.getElementById("wishForm");
@@ -187,10 +187,23 @@
   const wishMessageInput = document.getElementById("wishMessage");
   const charCountEl = document.getElementById("charCount");
   const formErrorEl = document.getElementById("formError");
+  const submitWishBtn = document.getElementById("submitWishBtn");
+  const submitWishLabel = document.getElementById("submitWishLabel");
   const wishesListEl = document.getElementById("wishesList");
   const wishCountBadge = document.getElementById("wishCountBadge");
+  const refreshWishesBtn = document.getElementById("refreshWishesBtn");
+  const adminBar = document.getElementById("adminBar");
+  const adminLoginRow = document.getElementById("adminLoginRow");
+  const adminActiveRow = document.getElementById("adminActiveRow");
+  const adminPinInput = document.getElementById("adminPinInput");
+  const adminLoginBtn = document.getElementById("adminLoginBtn");
+  const adminLogoutBtn = document.getElementById("adminLogoutBtn");
   const roleChips = document.querySelectorAll("#roleChips .chip");
+
   let selectedRole = "Rakan Sejawat";
+  let currentWishes = [];
+  let adminPin = "";
+  let isLoadingSheet = false;
 
   roleChips.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -204,7 +217,7 @@
     charCountEl.textContent = `${wishMessageInput.value.length} / 350`;
   });
 
-  function loadWishes() {
+  function loadLocalWishes() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (Array.isArray(saved)) return saved;
@@ -212,17 +225,41 @@
     return DEFAULT_WISHES.slice();
   }
 
-  function saveWishes(list) {
+  function saveLocalWishes(list) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
     } catch (_) {}
   }
 
-  function deleteWishById(id) {
-    const updated = loadWishes().filter((item) => item.id !== id);
-    saveWishes(updated);
-    renderWishes();
-    showToast("Ucapan telah dipadam.");
+  function loadTokens() {
+    try {
+      const obj = JSON.parse(localStorage.getItem(STORAGE_TOKENS_KEY) || "{}");
+      if (obj && typeof obj === "object") return obj;
+    } catch (_) {}
+    return {};
+  }
+
+  function saveToken(id, token) {
+    try {
+      const tokens = loadTokens();
+      tokens[id] = token;
+      localStorage.setItem(STORAGE_TOKENS_KEY, JSON.stringify(tokens));
+    } catch (_) {}
+  }
+
+  function removeToken(id) {
+    try {
+      const tokens = loadTokens();
+      delete tokens[id];
+      localStorage.setItem(STORAGE_TOKENS_KEY, JSON.stringify(tokens));
+    } catch (_) {}
+  }
+
+  function makeDeleteToken() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    return "tk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 12);
   }
 
   function formatNowMs() {
@@ -239,15 +276,107 @@
     }
   }
 
+  async function apiPost(payload) {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error("Ralat sambungan pelayan (" + res.status + ")");
+    return res.json();
+  }
+
+  async function fetchSheetWishes(silent = false) {
+    if (!API_URL) {
+      currentWishes = loadLocalWishes();
+      renderWishes();
+      return;
+    }
+    isLoadingSheet = true;
+    if (refreshWishesBtn) refreshWishesBtn.classList.add("spinning");
+    if (!silent && currentWishes.length === 0) {
+      wishesListEl.innerHTML = '<p class="wishes-empty">Memuatkan ucapan daripada Google Sheets...</p>';
+    }
+    try {
+      const sep = API_URL.includes("?") ? "&" : "?";
+      const res = await fetch(`${API_URL}${sep}action=list&t=${Date.now()}`);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (data && data.ok && Array.isArray(data.wishes)) {
+        currentWishes = data.wishes;
+        saveLocalWishes(currentWishes);
+      }
+    } catch (_) {
+      currentWishes = loadLocalWishes();
+      if (!silent) showToast("Tidak dapat memuatkan ucapan terkini buat sementara waktu.");
+    } finally {
+      isLoadingSheet = false;
+      if (refreshWishesBtn) refreshWishesBtn.classList.remove("spinning");
+      renderWishes();
+    }
+  }
+
+  async function deleteWishById(id, btnEl) {
+    if (!API_URL) {
+      currentWishes = loadLocalWishes().filter((item) => item.id !== id);
+      saveLocalWishes(currentWishes);
+      removeToken(id);
+      renderWishes();
+      showToast("Ucapan telah dipadam.");
+      return;
+    }
+
+    const tokens = loadTokens();
+    const deleteToken = tokens[id] || "";
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.textContent = "Memadam...";
+    }
+    try {
+      const res = await apiPost({
+        action: "delete",
+        id,
+        deleteToken,
+        adminPin,
+      });
+      if (!res || !res.ok) {
+        showToast((res && res.error) || "Gagal memadam ucapan.");
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.classList.remove("confirming");
+          btnEl.textContent = "Padam";
+        }
+        return;
+      }
+      removeToken(id);
+      currentWishes = Array.isArray(res.wishes)
+        ? res.wishes
+        : currentWishes.filter((item) => item.id !== id);
+      saveLocalWishes(currentWishes);
+      renderWishes();
+      showToast("Ucapan telah dipadam daripada Google Sheets.");
+    } catch (_) {
+      showToast("Ralat sambungan semasa memadam ucapan. Sila cuba lagi.");
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.classList.remove("confirming");
+        btnEl.textContent = "Padam";
+      }
+    }
+  }
+
   function renderWishes() {
-    const wishes = loadWishes();
+    const wishes = currentWishes;
+    const tokens = loadTokens();
     wishCountBadge.textContent = `${wishes.length} Ucapan`;
     wishesListEl.innerHTML = "";
 
     if (wishes.length === 0) {
       const empty = document.createElement("p");
       empty.className = "wishes-empty";
-      empty.textContent = "Belum ada ucapan lagi. Jadilah yang pertama menitipkan ucapan buat Puan Haliza.";
+      empty.textContent = isLoadingSheet
+        ? "Memuatkan ucapan daripada Google Sheets..."
+        : "Belum ada ucapan lagi. Jadilah yang pertama menitipkan ucapan buat Puan Haliza.";
       wishesListEl.appendChild(empty);
       return;
     }
@@ -296,25 +425,29 @@
         wa.textContent = "Kongsi WhatsApp ↗";
         actions.appendChild(wa);
 
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "wish-del-btn";
-        delBtn.textContent = "Padam";
-        let confirmTimer = null;
-        delBtn.addEventListener("click", () => {
-          if (delBtn.classList.contains("confirming")) {
-            clearTimeout(confirmTimer);
-            deleteWishById(w.id);
-          } else {
-            delBtn.classList.add("confirming");
-            delBtn.textContent = "Sahkan?";
-            confirmTimer = setTimeout(() => {
-              delBtn.classList.remove("confirming");
-              delBtn.textContent = "Padam";
-            }, 4000);
-          }
-        });
-        actions.appendChild(delBtn);
+        // Paparkan butang Padam hanya untuk: mod localStorage, pemilik ucapan sendiri, atau Admin (?admin=1)
+        const canDelete = !API_URL || Boolean(tokens[w.id]) || Boolean(adminPin);
+        if (canDelete) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "wish-del-btn";
+          delBtn.textContent = "Padam";
+          let confirmTimer = null;
+          delBtn.addEventListener("click", () => {
+            if (delBtn.classList.contains("confirming")) {
+              clearTimeout(confirmTimer);
+              deleteWishById(w.id, delBtn);
+            } else {
+              delBtn.classList.add("confirming");
+              delBtn.textContent = "Sahkan?";
+              confirmTimer = setTimeout(() => {
+                delBtn.classList.remove("confirming");
+                delBtn.textContent = "Padam";
+              }, 4000);
+            }
+          });
+          actions.appendChild(delBtn);
+        }
 
         meta.appendChild(actions);
       }
@@ -326,7 +459,7 @@
     });
   }
 
-  wishForm.addEventListener("submit", (e) => {
+  wishForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = senderNameInput.value.trim();
     const message = wishMessageInput.value.trim();
@@ -338,26 +471,120 @@
     }
 
     formErrorEl.hidden = true;
-    const wishes = loadWishes();
-    wishes.unshift({
-      id: "u-" + Date.now(),
+    const newId = "u-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+    const deleteToken = makeDeleteToken();
+    const newWish = {
+      id: newId,
       name,
       role: selectedRole,
       message,
       time: formatNowMs(),
-    });
-    saveWishes(wishes);
-    renderWishes();
+    };
 
-    senderNameInput.value = "";
-    wishMessageInput.value = "";
-    charCountEl.textContent = "0 / 350";
-    wishesListEl.scrollTo({ top: 0, behavior: "smooth" });
-    spawnButterflyBurst(2);
-    showToast("Terima kasih! Ucapan anda buat Puan Haliza telah direkodkan.");
+    if (!API_URL) {
+      currentWishes.unshift(newWish);
+      saveLocalWishes(currentWishes);
+      saveToken(newId, deleteToken);
+      renderWishes();
+      senderNameInput.value = "";
+      wishMessageInput.value = "";
+      charCountEl.textContent = "0 / 350";
+      wishesListEl.scrollTo({ top: 0, behavior: "smooth" });
+      spawnButterflyBurst(2);
+      showToast("Terima kasih! Ucapan anda buat Puan Haliza telah direkodkan.");
+      return;
+    }
+
+    submitWishBtn.disabled = true;
+    submitWishLabel.textContent = "Menghantar...";
+    try {
+      const res = await apiPost({
+        action: "add",
+        ...newWish,
+        deleteToken,
+      });
+      if (!res || !res.ok) {
+        formErrorEl.textContent = (res && res.error) || "Ucapan gagal disimpan. Sila cuba sebentar lagi.";
+        formErrorEl.hidden = false;
+        return;
+      }
+      saveToken(newId, deleteToken);
+      currentWishes = Array.isArray(res.wishes) ? res.wishes : [newWish, ...currentWishes];
+      saveLocalWishes(currentWishes);
+      renderWishes();
+
+      senderNameInput.value = "";
+      wishMessageInput.value = "";
+      charCountEl.textContent = "0 / 350";
+      wishesListEl.scrollTo({ top: 0, behavior: "smooth" });
+      spawnButterflyBurst(2);
+      showToast("Terima kasih! Ucapan anda buat Puan Haliza telah disimpan.");
+    } catch (_) {
+      formErrorEl.textContent = "Ralat sambungan ke Google Sheets. Sila cuba lagi.";
+      formErrorEl.hidden = false;
+    } finally {
+      submitWishBtn.disabled = false;
+      submitWishLabel.textContent = "Hantar Ucapan";
+    }
   });
 
+  // Aktifkan butang Segar Semula apabila API Google Sheets disambungkan
+  if (API_URL && refreshWishesBtn) {
+    refreshWishesBtn.classList.remove("is-hidden");
+    refreshWishesBtn.addEventListener("click", () => fetchSheetWishes(false));
+  }
+
+  // Mod Admin Rahsia (?admin=1) untuk padam mana-mana ucapan terus dari telefon
+  const isAdminUrl = new URLSearchParams(window.location.search).get("admin") === "1";
+  if (isAdminUrl && adminBar) {
+    adminBar.classList.remove("is-hidden");
+    adminLoginBtn.addEventListener("click", async () => {
+      const pin = adminPinInput.value.trim();
+      if (!pin) return;
+      if (!API_URL) {
+        adminPin = pin;
+        adminLoginRow.classList.add("is-hidden");
+        adminActiveRow.classList.remove("is-hidden");
+        renderWishes();
+        showToast("Mod Admin tempatan diaktifkan.");
+        return;
+      }
+      adminLoginBtn.disabled = true;
+      adminLoginBtn.textContent = "Semak...";
+      try {
+        const res = await apiPost({ action: "verify_admin", adminPin: pin });
+        if (res && res.ok) {
+          adminPin = pin;
+          adminPinInput.value = "";
+          adminLoginRow.classList.add("is-hidden");
+          adminActiveRow.classList.remove("is-hidden");
+          renderWishes();
+          showToast("Mod Admin diaktifkan — anda boleh padam mana-mana ucapan.");
+        } else {
+          showToast((res && res.error) || "PIN Admin tidak tepat.");
+        }
+      } catch (_) {
+        showToast("Gagal menyemak PIN Admin.");
+      } finally {
+        adminLoginBtn.disabled = false;
+        adminLoginBtn.textContent = "Aktifkan";
+      }
+    });
+    adminLogoutBtn.addEventListener("click", () => {
+      adminPin = "";
+      adminActiveRow.classList.add("is-hidden");
+      adminLoginRow.classList.remove("is-hidden");
+      renderWishes();
+      showToast("Keluar daripada Mod Admin.");
+    });
+  }
+
+  // Muatkan ucapan awal (Google Sheets jika disambungkan, atau localStorage)
+  currentWishes = loadLocalWishes();
   renderWishes();
+  if (API_URL) {
+    fetchSheetWishes(true);
+  }
 
   /* ------------------------------------------------------------------------
      6. LIVE 60FPS COSMIC STARLIGHT & WARM AMBER BOKEH CANVAS

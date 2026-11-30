@@ -243,16 +243,34 @@
 
             <p id="formError" class="form-error" role="alert" hidden></p>
 
-            <button type="submit" class="btn-gold-solid">
-              <span>Hantar Ucapan</span>
+            <button id="submitWishBtn" type="submit" class="btn-gold-solid">
+              <span id="submitWishLabel">Hantar Ucapan</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
             </button>
           </form>
 
+          <!-- Discreet Admin Moderation Bar (only shown when URL contains ?admin=1) -->
+          <div id="adminBar" class="admin-bar is-hidden">
+            <span class="admin-bar-title">MOD ADMIN</span>
+            <div id="adminLoginRow" class="admin-row">
+              <input id="adminPinInput" type="password" inputmode="numeric" maxlength="20" placeholder="Masukkan PIN Admin" aria-label="PIN Admin" />
+              <button id="adminLoginBtn" type="button" class="admin-btn">Aktifkan</button>
+            </div>
+            <div id="adminActiveRow" class="admin-row is-hidden">
+              <span class="admin-status">Mod Padam Aktif (Semua Ucapan)</span>
+              <button id="adminLogoutBtn" type="button" class="admin-btn admin-btn-ghost">Keluar</button>
+            </div>
+          </div>
+
           <!-- Live Wishes Gallery -->
           <div class="wishes-wall-header">
             <span class="kicker">KOLEKSI UCAPAN</span>
-            <span id="wishCountBadge" class="wish-badge">0 Ucapan</span>
+            <div class="wishes-wall-right">
+              <button id="refreshWishesBtn" type="button" class="wish-refresh-btn is-hidden" aria-label="Segar semula ucapan" title="Segar semula ucapan">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+              </button>
+              <span id="wishCountBadge" class="wish-badge">0 Ucapan</span>
+            </div>
           </div>
 
           <div id="wishesList" class="wishes-list" aria-live="polite"></div>
@@ -309,6 +327,7 @@
     </button>
   </nav>
 
+  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

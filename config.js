@@ -7,5 +7,5 @@
    secara automatik tanpa sebarang ralat.
    ========================================================================== */
 window.SRIKANDI_CONFIG = {
-  WISHES_API_URL: "https://script.google.com/macros/s/AKfycbzUpZKDUSgcb4VOQi4VJ9_bycqHFP8msKtDfXUnbw3mgGT_Ja7WqQPnQ542T6D1Dlq1/exec"
+  WISHES_API_URL: "https://script.google.com/macros/s/AKfycbzXnPift2_QMSrPgHPvOxPOKSMzyl3_oKoOMAx710T5fPlbidcr1z_ec__Qg5NXhEMV/exec"
 };

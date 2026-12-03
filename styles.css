@@ -603,6 +603,13 @@ body.locked {
   color: var(--alabaster);
 }
 
+.info-value-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.35;
+}
+
 .info-divider {
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(207, 168, 87, 0.32), transparent);

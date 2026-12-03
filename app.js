@@ -121,9 +121,9 @@
   });
 
   /* ------------------------------------------------------------------------
-     3. LIVE COUNTDOWN TO 4 DISEMBER 2026, 2.30 PETANG (MYT UTC+8)
+     3. LIVE COUNTDOWN TO 4 DISEMBER 2026, 10.00 PAGI (MYT UTC+8)
      ------------------------------------------------------------------------ */
-  const eventTarget = new Date("2026-12-04T14:30:00+08:00").getTime();
+  const eventTarget = new Date("2026-12-04T10:00:00+08:00").getTime();
   const cdDays = document.getElementById("cdDays");
   const cdHours = document.getElementById("cdHours");
   const cdMins = document.getElementById("cdMins");
@@ -153,11 +153,11 @@
       "PRODID:-//Srikandi Sejati//Majlis Persaraan Puan Haliza//MS",
       "BEGIN:VEVENT",
       "UID:srikandi-sejati-haliza-2026@sksubangjaya",
-      "DTSTART:20261204T063000Z",
+      "DTSTART:20261204T020000Z",
       "DTEND:20261204T093000Z",
       "SUMMARY:Majlis Selaut Kasih Selangit Kenangan — Persaraan Puan Haliza Binti Kamaruzaman",
       "LOCATION:SK Subang Jaya",
-      "DESCRIPTION:Srikandi Sejati — Meraikan 37 Tahun Jasa & Bakti (1989-2026) Puan Haliza Binti Kamaruzaman, Pendidik Sejati. Masa: 2.30 Petang. Tema Pakaian: Melayu Klasik.",
+      "DESCRIPTION:Srikandi Sejati — Meraikan 37 Tahun Jasa & Bakti (1989-2026) Puan Haliza Binti Kamaruzaman, Pendidik Sejati. Sesi Pagi: 10.00 Pagi | Sesi Petang: 2.30 Petang. Tema Pakaian: Melayu Klasik.",
       "END:VEVENT",
       "END:VCALENDAR",
     ].join("\r\n");
